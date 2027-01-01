@@ -1,0 +1,33 @@
+{
+  "name": "student-management-api",
+  "version": "1.0.0",
+  "description": "A modular Student Management REST API built with Node.js, Express.js, and MySQL2.",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js"
+  },
+  "keywords": [
+    "nodejs",
+    "express",
+    "mysql",
+    "mysql2",
+    "rest-api",
+    "crud",
+    "student-management"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mysql2": "^3.11.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

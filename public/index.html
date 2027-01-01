@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudentHub — Student Management Dashboard</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">SH</div>
+        <div>
+          <h1>StudentHub</h1>
+          <p class="subtitle">Student Management REST API Dashboard</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="healthBadge" class="status-badge status-checking" title="Checking API & MySQL connection">
+          <span class="status-dot"></span>
+          <span id="healthText">Checking API...</span>
+        </div>
+        <button id="openAddModalBtn" class="btn btn-primary" type="button">
+          <span aria-hidden="true">+</span> Register Student
+        </button>
+      </div>
+    </header>
+
+    <!-- Summary Stats -->
+    <section class="stats-grid" aria-label="Student statistics">
+      <article class="stat-card">
+        <span class="stat-label">Total Students</span>
+        <strong id="statTotal" class="stat-value">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Departments</span>
+        <strong id="statDepartments" class="stat-value">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Academic Years</span>
+        <strong id="statYears" class="stat-value">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Sections</span>
+        <strong id="statSections" class="stat-value">0</strong>
+      </article>
+    </section>
+
+    <!-- Main Card -->
+    <main class="card">
+      <div class="toolbar">
+        <div class="search-box">
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Search by name, email, or register number..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="filters">
+          <select id="departmentFilter" aria-label="Filter by department">
+            <option value="">All Departments</option>
+          </select>
+
+          <select id="yearFilter" aria-label="Filter by year of study">
+            <option value="">All Years</option>
+            <option value="1">Year 1</option>
+            <option value="2">Year 2</option>
+            <option value="3">Year 3</option>
+            <option value="4">Year 4</option>
+            <option value="5">Year 5</option>
+            <option value="6">Year 6</option>
+          </select>
+
+          <select id="sectionFilter" aria-label="Filter by section">
+            <option value="">All Sections</option>
+          </select>
+
+          <button id="clearFiltersBtn" class="btn btn-secondary" type="button">Clear</button>
+          <button id="refreshBtn" class="btn btn-secondary" type="button" title="Reload students">Refresh</button>
+        </div>
+      </div>
+
+      <div class="table-meta">
+        <span id="resultsCount">Loading students...</span>
+        <div class="api-links">
+          <a href="/api" target="_blank" rel="noopener">API Info</a>
+          <a href="/api/health" target="_blank" rel="noopener">Health</a>
+          <a href="/api/students" target="_blank" rel="noopener">Raw JSON</a>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Student</th>
+              <th>Register No.</th>
+              <th>Department</th>
+              <th>Year / Sec</th>
+              <th>Phone</th>
+              <th>Created At</th>
+              <th class="actions-col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="studentsTableBody">
+            <tr>
+              <td colspan="8" class="state-cell">Loading student records...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add / Edit Student Modal -->
+  <div id="studentModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="studentModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="studentModalTitle">Register Student</h2>
+        <button id="closeStudentModalBtn" class="icon-btn" type="button" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="studentForm" novalidate>
+        <div id="formAlert" class="form-alert hidden" role="alert"></div>
+
+        <input id="studentIdInput" type="hidden" />
+
+        <div class="form-grid">
+          <div class="form-group full-width">
+            <label for="fullNameInput">Full Name *</label>
+            <input id="fullNameInput" name="full_name" type="text" placeholder="e.g., Priya Menon" required />
+            <small class="field-error" data-error-for="full_name"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="emailInput">Email Address *</label>
+            <input id="emailInput" name="email" type="email" placeholder="e.g., priya.menon@college.edu" required />
+            <small class="field-error" data-error-for="email"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="phoneInput">Phone Number *</label>
+            <input id="phoneInput" name="phone_number" type="tel" placeholder="e.g., +91 9845012345" required />
+            <small class="field-error" data-error-for="phone_number"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="departmentInput">Department *</label>
+            <input id="departmentInput" name="department" type="text" list="departmentSuggestions" placeholder="e.g., Computer Science" required />
+            <datalist id="departmentSuggestions">
+              <option value="Computer Science"></option>
+              <option value="Information Technology"></option>
+              <option value="Electronics and Communication"></option>
+              <option value="Electrical Engineering"></option>
+              <option value="Mechanical Engineering"></option>
+              <option value="Civil Engineering"></option>
+            </datalist>
+            <small class="field-error" data-error-for="department"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="registerNumberInput">Register Number *</label>
+            <input id="registerNumberInput" name="register_number" type="text" placeholder="e.g., CS2024045" required />
+            <small class="field-error" data-error-for="register_number"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="yearInput">Year of Study (1–6) *</label>
+            <select id="yearInput" name="year_of_study" required>
+              <option value="">Select year</option>
+              <option value="1">1st Year</option>
+              <option value="2">2nd Year</option>
+              <option value="3">3rd Year</option>
+              <option value="4">4th Year</option>
+              <option value="5">5th Year</option>
+              <option value="6">6th Year</option>
+            </select>
+            <small class="field-error" data-error-for="year_of_study"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="sectionInput">Section *</label>
+            <input id="sectionInput" name="section" type="text" maxlength="10" placeholder="e.g., A" required />
+            <small class="field-error" data-error-for="section"></small>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="cancelStudentModalBtn" class="btn btn-secondary" type="button">Cancel</button>
+          <button id="saveStudentBtn" class="btn btn-primary" type="submit">Save Student</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- View Details Modal -->
+  <div id="viewModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="viewModalTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 id="viewModalTitle">Student Details</h2>
+        <button id="closeViewModalBtn" class="icon-btn" type="button" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="viewModalBody" class="details-grid"></div>
+      <div class="modal-footer">
+        <button id="viewEditBtn" class="btn btn-primary" type="button">Edit Student</button>
+        <button id="closeViewFooterBtn" class="btn btn-secondary" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h2 id="deleteModalTitle">Delete Student Record</h2>
+        <button id="closeDeleteModalBtn" class="icon-btn" type="button" aria-label="Close modal">&times;</button>
+      </div>
+      <p id="deleteModalText" class="delete-copy">Are you sure you want to delete this student?</p>
+      <div class="modal-footer">
+        <button id="cancelDeleteBtn" class="btn btn-secondary" type="button">Cancel</button>
+        <button id="confirmDeleteBtn" class="btn btn-danger" type="button">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

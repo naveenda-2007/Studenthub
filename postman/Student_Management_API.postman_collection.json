@@ -1,0 +1,290 @@
+{
+  "info": {
+    "name": "Student Management REST API",
+    "description": "Complete Postman collection for testing the Student Management REST API (CRUD operations, query filters, and error handling).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000",
+      "type": "string"
+    },
+    {
+      "key": "studentId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health & Welcome",
+      "item": [
+        {
+          "name": "API Welcome",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api",
+              "host": ["{{baseUrl}}"],
+              "path": ["api"]
+            },
+            "description": "Verifies the Express server is running and lists available endpoints."
+          },
+          "response": []
+        },
+        {
+          "name": "Health Check (DB Connection)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "health"]
+            },
+            "description": "Checks API status and verifies live MySQL database connectivity."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "2. Student CRUD Operations",
+      "item": [
+        {
+          "name": "Register a New Student",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  if (body.data && body.data.id) {",
+                  "    pm.collectionVariables.set('studentId', String(body.data.id));",
+                  "  }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Priya Menon\",\n  \"email\": \"priya.menon@college.edu\",\n  \"phone_number\": \"+91 9845012345\",\n  \"department\": \"Computer Science\",\n  \"year_of_study\": 3,\n  \"section\": \"B\",\n  \"register_number\": \"CS2024045\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/students",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "students"]
+            },
+            "description": "Registers a new student and automatically stores the generated ID in the {{studentId}} collection variable."
+          },
+          "response": []
+        },
+        {
+          "name": "Get All Students",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/students",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "students"]
+            },
+            "description": "Retrieves all registered students ordered by most recent first."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Students (Filtered by Query Params)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/students?department=Computer Science&year_of_study=3",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "students"],
+              "query": [
+                {
+                  "key": "department",
+                  "value": "Computer Science"
+                },
+                {
+                  "key": "year_of_study",
+                  "value": "3"
+                },
+                {
+                  "key": "section",
+                  "value": "A",
+                  "disabled": true
+                },
+                {
+                  "key": "search",
+                  "value": "Ananya",
+                  "disabled": true
+                }
+              ]
+            },
+            "description": "Optional filtering by department, year_of_study, section, or search keyword."
+          },
+          "response": []
+        },
+        {
+          "name": "Get Student by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/students/{{studentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "students", "{{studentId}}"]
+            },
+            "description": "Retrieves a single student record using their auto-generated ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Update Student Details",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Priya Menon\",\n  \"email\": \"priya.menon@college.edu\",\n  \"phone_number\": \"+91 9845099999\",\n  \"department\": \"Computer Science\",\n  \"year_of_study\": 4,\n  \"section\": \"A\",\n  \"register_number\": \"CS2024045\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/students/{{studentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "students", "{{studentId}}"]
+            },
+            "description": "Updates all editable details of an existing student record by ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete Student Record",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/students/{{studentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "students", "{{studentId}}"]
+            },
+            "description": "Deletes a student record from MySQL and returns the deleted record."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Error & Validation Tests",
+      "item": [
+        {
+          "name": "Validation Error - Invalid Fields (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"123\",\n  \"email\": \"not-an-email\",\n  \"phone_number\": \"12345\",\n  \"department\": \"C\",\n  \"year_of_study\": 9,\n  \"section\": \"@\",\n  \"register_number\": \"A\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/students",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "students"]
+            },
+            "description": "Tests input validation middleware and confirms a structured 400 Bad Request response."
+          },
+          "response": []
+        },
+        {
+          "name": "Duplicate Entry Conflict (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Ananya Sharma Duplicate\",\n  \"email\": \"ananya.sharma@college.edu\",\n  \"phone_number\": \"+91 9876543210\",\n  \"department\": \"Computer Science\",\n  \"year_of_study\": 3,\n  \"section\": \"A\",\n  \"register_number\": \"CS2024001\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/students",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "students"]
+            },
+            "description": "Attempts to register a student with an existing seeded email/register number (expects 409 Conflict)."
+          },
+          "response": []
+        },
+        {
+          "name": "Invalid Student ID Format (400)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/students/abc",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "students", "abc"]
+            },
+            "description": "Tests non-numeric ID handling (expects 400 Bad Request)."
+          },
+          "response": []
+        },
+        {
+          "name": "Student Not Found (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/students/99999",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "students", "99999"]
+            },
+            "description": "Tests fetching a non-existent student ID (expects 404 Not Found)."
+          },
+          "response": []
+        },
+        {
+          "name": "Unknown Route (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/unknown",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "unknown"]
+            },
+            "description": "Tests the catch-all 404 not-found middleware."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
